@@ -16,9 +16,8 @@
   <ul id="linkList"></ul>
 
   <script>
-    let links = []; // 抽出されたリンクを格納する配列
+    let links = []; // 抽出されたリンクを格納
 
-    // リンクを抽出する関数
     function extractLinks() {
       const html = document.getElementById("htmlInput").value;
       const parser = new DOMParser();
@@ -53,7 +52,6 @@
       }
     }
 
-    // 個別ダウンロード
     function handleDownload(linkElement, index) {
       const downloadLink = linkElement.href;
       const a = document.createElement('a');
@@ -66,23 +64,33 @@
       linkElement.parentNode.removeChild(linkElement);
     }
 
-    // すべてダウンロード処理（一定間隔で順番にクリック）
     function downloadAll() {
       let i = 0;
 
       function downloadNext() {
-        if (i >= links.length) return;
+        if (i >= links.length) {
+          alert("✅ 全てのダウンロード処理を完了しました！");
+          return;
+        }
 
         const downloadLink = links[i];
         const a = document.createElement('a');
         a.href = downloadLink;
         a.download = '';
         document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
 
+        try {
+          a.click();
+          console.log(`✅ ダウンロード: ${downloadLink}`);
+        } catch (err) {
+          console.warn(`⚠️ 失敗: ${downloadLink}`);
+        }
+
+        document.body.removeChild(a);
         i++;
-        setTimeout(downloadNext, 1000); // 1秒ごとにダウンロード（必要に応じて調整）
+
+        // 3秒おきに処理（安全に連続DL）
+        setTimeout(downloadNext, 3000);
       }
 
       downloadNext();
