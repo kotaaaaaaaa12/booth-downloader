@@ -1,67 +1,92 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BOOTHダウンロードリンク抽出</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOOTHダウンロードリンク抽出</title>
 </head>
 <body>
-    <h2>BOOTH購入履歴リンク抽出</h2>
-    <textarea id="htmlInput" placeholder="購入履歴ページのHTMLをここに貼り付けてください" rows="10" cols="50"></textarea>
-    <br>
-    <button onclick="extractLinks()">リンクを抽出</button>
-    <h3>抽出されたダウンロードリンク:</h3>
-    <ul id="linkList"></ul>
+  <h2>BOOTH購入履歴リンク抽出</h2>
+  <textarea id="htmlInput" placeholder="購入履歴ページのHTMLをここに貼り付けてください" rows="10" cols="50"></textarea>
+  <br>
+  <button onclick="extractLinks()">リンクを抽出</button>
+  <button onclick="downloadAll()" id="downloadAllBtn" style="display:none;">すべてダウンロード</button>
 
-    <script>
-        let links = []; // 抽出されたリンクを格納する配列
+  <h3>抽出されたダウンロードリンク:</h3>
+  <ul id="linkList"></ul>
 
-        // リンクを抽出する関数
-        function extractLinks() {
-            const html = document.getElementById("htmlInput").value;
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, "text/html");
+  <script>
+    let links = []; // 抽出されたリンクを格納する配列
 
-            links = [];
-            doc.querySelectorAll("a").forEach(a => {
-                if (a.href.includes("download")) { // ダウンロードリンクを探す
-                    links.push(a.href);
-                }
-            });
+    // リンクを抽出する関数
+    function extractLinks() {
+      const html = document.getElementById("htmlInput").value;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, "text/html");
 
-            const linkList = document.getElementById("linkList");
-            linkList.innerHTML = ""; // 既存のリストをクリア
-
-            links.forEach((link, index) => {
-                const li = document.createElement("li");
-                const a = document.createElement("a");
-                a.href = link;
-                a.textContent = link;
-                a.target = "_self"; // サイト内で完結させるため変更
-                a.onclick = () => handleDownload(a, index); // クリックしたらダウンロード処理を実行
-                li.appendChild(a);
-                linkList.appendChild(li);
-            });
-
-            if (links.length === 0) {
-                linkList.innerHTML = "<li>ダウンロードリンクが見つかりませんでした</li>";
-            }
+      links = [];
+      doc.querySelectorAll("a").forEach(a => {
+        if (a.href.includes("download")) {
+          links.push(a.href);
         }
+      });
 
-        // ダウンロードリンクをクリックしたときの処理
-        function handleDownload(linkElement, index) {
-            // ダウンロードを実行
-            const downloadLink = linkElement.href;
-            const a = document.createElement('a');
-            a.href = downloadLink;
-            a.download = ''; // 自動的にファイル名を設定
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+      const linkList = document.getElementById("linkList");
+      linkList.innerHTML = "";
 
-            // クリックしたリンクを削除
-            linkElement.parentNode.removeChild(linkElement);
-        }
-    </script>
+      links.forEach((link, index) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = link;
+        a.textContent = link;
+        a.target = "_self";
+        a.onclick = () => handleDownload(a, index);
+        li.appendChild(a);
+        linkList.appendChild(li);
+      });
+
+      if (links.length === 0) {
+        linkList.innerHTML = "<li>ダウンロードリンクが見つかりませんでした</li>";
+        document.getElementById("downloadAllBtn").style.display = "none";
+      } else {
+        document.getElementById("downloadAllBtn").style.display = "inline-block";
+      }
+    }
+
+    // 個別ダウンロード
+    function handleDownload(linkElement, index) {
+      const downloadLink = linkElement.href;
+      const a = document.createElement('a');
+      a.href = downloadLink;
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      linkElement.parentNode.removeChild(linkElement);
+    }
+
+    // すべてダウンロード処理（一定間隔で順番にクリック）
+    function downloadAll() {
+      let i = 0;
+
+      function downloadNext() {
+        if (i >= links.length) return;
+
+        const downloadLink = links[i];
+        const a = document.createElement('a');
+        a.href = downloadLink;
+        a.download = '';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        i++;
+        setTimeout(downloadNext, 1000); // 1秒ごとにダウンロード（必要に応じて調整）
+      }
+
+      downloadNext();
+    }
+  </script>
 </body>
 </html>
