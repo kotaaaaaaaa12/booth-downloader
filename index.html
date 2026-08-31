@@ -1,100 +1,95 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BOOTHダウンロードリンク抽出</title>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0d10">
+  <title>BOOTH Downloader</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h2>BOOTH購入履歴リンク抽出</h2>
-  <textarea id="htmlInput" placeholder="購入履歴ページのHTMLをここに貼り付けてください" rows="10" cols="50"></textarea>
-  <br>
-  <button onclick="extractLinks()">リンクを抽出</button>
-  <button onclick="downloadAll()" id="downloadAllBtn" style="display:none;">すべてダウンロード</button>
+  <main class="app">
+    <header class="header">
+      <a class="brand" href="#" aria-label="BOOTH Downloader">
+        <span class="brand-mark">BD</span>
+        <span>BOOTH Downloader</span>
+      </a>
 
-  <h3>抽出されたダウンロードリンク:</h3>
-  <ul id="linkList"></ul>
+      <div class="language-switcher" aria-label="Language">
+        <button type="button" class="lang-button" data-lang="auto">Auto</button>
+        <button type="button" class="lang-button" data-lang="en">English</button>
+        <button type="button" class="lang-button" data-lang="ja">日本語</button>
+      </div>
+    </header>
 
-  <script>
-    let links = []; // 抽出されたリンクを格納
+    <section class="intro">
+      <h1 data-i18n="title">Download links, without the clutter.</h1>
+      <p data-i18n="description">
+        Paste your BOOTH purchase history HTML and extract every available download link.
+      </p>
+    </section>
 
-    function extractLinks() {
-      const html = document.getElementById("htmlInput").value;
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(html, "text/html");
+    <section class="workspace">
+      <div class="panel input-panel">
+        <div class="panel-header">
+          <h2 data-i18n="inputTitle">Source HTML</h2>
+        </div>
 
-      links = [];
-      doc.querySelectorAll("a").forEach(a => {
-        if (a.href.includes("download")) {
-          links.push(a.href);
-        }
-      });
+        <textarea
+          id="htmlInput"
+          spellcheck="false"
+          data-i18n-placeholder="inputPlaceholder"
+          placeholder="Paste BOOTH purchase history HTML here..."
+        ></textarea>
 
-      const linkList = document.getElementById("linkList");
-      linkList.innerHTML = "";
+        <div class="panel-footer">
+          <span class="hint" data-i18n="hint">Only links containing “download” are extracted.</span>
+          <button type="button" class="primary-button" id="extractButton" data-i18n="extract">
+            Extract links
+          </button>
+        </div>
+      </div>
 
-      links.forEach((link, index) => {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.href = link;
-        a.textContent = link;
-        a.target = "_self";
-        a.onclick = () => handleDownload(a, index);
-        li.appendChild(a);
-        linkList.appendChild(li);
-      });
+      <div class="panel results-panel">
+        <div class="panel-header results-header">
+          <div>
+            <h2 data-i18n="resultsTitle">Download queue</h2>
+            <span class="result-count" id="resultCount">0</span>
+          </div>
 
-      if (links.length === 0) {
-        linkList.innerHTML = "<li>ダウンロードリンクが見つかりませんでした</li>";
-        document.getElementById("downloadAllBtn").style.display = "none";
-      } else {
-        document.getElementById("downloadAllBtn").style.display = "inline-block";
-      }
-    }
+          <button type="button" class="secondary-button" id="downloadAllButton" disabled data-i18n="downloadAll">
+            Download all
+          </button>
+        </div>
 
-    function handleDownload(linkElement, index) {
-      const downloadLink = linkElement.href;
-      const a = document.createElement('a');
-      a.href = downloadLink;
-      a.download = '';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+        <div class="status" id="status" hidden>
+          <span class="status-dot"></span>
+          <span id="statusText"></span>
+        </div>
 
-      linkElement.parentNode.removeChild(linkElement);
-    }
+        <div class="results" id="results">
+          <div class="empty-state" id="emptyState">
+            <strong data-i18n="emptyTitle">Nothing here yet</strong>
+            <span data-i18n="emptyText">Extract links to build the download queue.</span>
+          </div>
 
-    function downloadAll() {
-      let i = 0;
+          <ul id="linkList"></ul>
+        </div>
 
-      function downloadNext() {
-        if (i >= links.length) {
-          alert("✅ 全てのダウンロード処理を完了しました！");
-          return;
-        }
+        <div class="progress" id="progress" hidden>
+          <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progressText"></span>
+            <span id="progressPercent">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-        const downloadLink = links[i];
-        const a = document.createElement('a');
-        a.href = downloadLink;
-        a.download = '';
-        document.body.appendChild(a);
-
-        try {
-          a.click();
-          console.log(`✅ ダウンロード: ${downloadLink}`);
-        } catch (err) {
-          console.warn(`⚠️ 失敗: ${downloadLink}`);
-        }
-
-        document.body.removeChild(a);
-        i++;
-
-        // 3秒おきに処理（安全に連続DL）
-        setTimeout(downloadNext, 3000);
-      }
-
-      downloadNext();
-    }
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
