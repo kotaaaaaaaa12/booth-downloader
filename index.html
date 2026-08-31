@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0d0d10">
   <title>BOOTH Downloader</title>
   <link rel="stylesheet" href="styles.css">
@@ -16,10 +16,18 @@
         <span>BOOTH Downloader</span>
       </a>
 
-      <div class="language-switcher" aria-label="Language">
-        <button type="button" class="lang-button" data-lang="auto">Auto</button>
-        <button type="button" class="lang-button" data-lang="en">English</button>
-        <button type="button" class="lang-button" data-lang="ja">日本語</button>
+      <div class="header-controls">
+        <div class="segmented-control" aria-label="Theme">
+          <button type="button" class="control-button theme-button" data-theme-value="auto">Auto</button>
+          <button type="button" class="control-button theme-button" data-theme-value="dark">Dark</button>
+          <button type="button" class="control-button theme-button" data-theme-value="light">Light</button>
+        </div>
+
+        <div class="segmented-control" aria-label="Language">
+          <button type="button" class="control-button lang-button" data-lang="auto">Auto</button>
+          <button type="button" class="control-button lang-button" data-lang="en">English</button>
+          <button type="button" class="control-button lang-button" data-lang="ja">日本語</button>
+        </div>
       </div>
     </header>
 

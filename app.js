@@ -45,13 +45,20 @@ const translations = {
   }
 };
 
-const storageKey = "booth-downloader-language";
+const languageStorageKey = "booth-downloader-language";
+const themeStorageKey = "booth-downloader-theme";
 
 let links = [];
 let downloadedIndexes = new Set();
 let batchRunning = false;
-let selectedLanguage = localStorage.getItem(storageKey) || "auto";
+
+let selectedLanguage = localStorage.getItem(languageStorageKey) || "auto";
 let activeLanguage = resolveLanguage(selectedLanguage);
+
+let selectedTheme = localStorage.getItem(themeStorageKey) || "auto";
+let activeTheme = resolveTheme(selectedTheme);
+
+const darkModeMedia = window.matchMedia("(prefers-color-scheme: dark)");
 
 const elements = {
   htmlInput: document.getElementById("htmlInput"),
@@ -77,6 +84,14 @@ function resolveLanguage(value) {
   return browserLanguage.startsWith("ja") ? "ja" : "en";
 }
 
+function resolveTheme(value) {
+  if (value === "dark" || value === "light") {
+    return value;
+  }
+
+  return darkModeMedia.matches ? "dark" : "light";
+}
+
 function translate(key, replacements = {}) {
   const value = translations[activeLanguage][key] || translations.en[key] || key;
 
@@ -100,8 +115,9 @@ function applyLanguage() {
   });
 
   document.querySelectorAll(".lang-button").forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.lang === selectedLanguage);
-    button.setAttribute("aria-pressed", String(button.dataset.lang === selectedLanguage));
+    const isActive = button.dataset.lang === selectedLanguage;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
   });
 
   renderLinks({ preserveStatus: true });
@@ -109,8 +125,28 @@ function applyLanguage() {
 
 function setLanguage(language) {
   selectedLanguage = language;
-  localStorage.setItem(storageKey, language);
+  localStorage.setItem(languageStorageKey, language);
   applyLanguage();
+}
+
+function applyTheme() {
+  activeTheme = resolveTheme(selectedTheme);
+  document.documentElement.dataset.theme = activeTheme;
+
+  const themeColor = activeTheme === "dark" ? "#0d0d10" : "#f7f7f8";
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", themeColor);
+
+  document.querySelectorAll(".theme-button").forEach((button) => {
+    const isActive = button.dataset.themeValue === selectedTheme;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function setTheme(theme) {
+  selectedTheme = theme;
+  localStorage.setItem(themeStorageKey, theme);
+  applyTheme();
 }
 
 function extractLinks() {
@@ -301,7 +337,18 @@ document.querySelectorAll(".lang-button").forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.lang));
 });
 
+document.querySelectorAll(".theme-button").forEach((button) => {
+  button.addEventListener("click", () => setTheme(button.dataset.themeValue));
+});
+
+darkModeMedia.addEventListener("change", () => {
+  if (selectedTheme === "auto") {
+    applyTheme();
+  }
+});
+
 elements.extractButton.addEventListener("click", extractLinks);
 elements.downloadAllButton.addEventListener("click", downloadAll);
 
+applyTheme();
 applyLanguage();

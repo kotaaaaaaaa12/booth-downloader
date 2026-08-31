@@ -1,7 +1,10 @@
-:root {
+:root,
+html[data-theme="dark"] {
   --bg: #0d0d10;
   --surface: #141418;
   --surface-hover: #19191e;
+  --surface-input: #101014;
+  --surface-control: #111115;
   --border: #29292f;
   --border-strong: #36363d;
   --text: #f3f3f5;
@@ -9,8 +12,28 @@
   --accent: #ff4f8b;
   --accent-hover: #ff669b;
   --accent-soft: rgba(255, 79, 139, 0.12);
+  --accent-text: #1a080e;
   --success: #68d391;
   --warning: #f0bf64;
+  --radius: 12px;
+}
+
+html[data-theme="light"] {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --surface-hover: #f1f1f3;
+  --surface-input: #fbfbfc;
+  --surface-control: #f3f3f5;
+  --border: #dedee3;
+  --border-strong: #c9c9d0;
+  --text: #17171a;
+  --muted: #73737c;
+  --accent: #ff4f8b;
+  --accent-hover: #eb3f7b;
+  --accent-soft: rgba(255, 79, 139, 0.1);
+  --accent-text: #2a0b15;
+  --success: #2e9b58;
+  --warning: #b57a19;
   --radius: 12px;
 }
 
@@ -30,6 +53,7 @@ body {
   color: var(--text);
   font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.5;
+  transition: background 160ms ease, color 160ms ease;
 }
 
 button,
@@ -50,7 +74,7 @@ button {
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 72px;
@@ -78,15 +102,22 @@ button {
   font-weight: 800;
 }
 
-.language-switcher {
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.segmented-control {
   display: inline-flex;
   padding: 3px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: #111115;
+  background: var(--surface-control);
 }
 
-.lang-button {
+.control-button {
   padding: 7px 10px;
   border-radius: 6px;
   background: transparent;
@@ -96,11 +127,11 @@ button {
   font-weight: 650;
 }
 
-.lang-button:hover {
+.control-button:hover {
   color: var(--text);
 }
 
-.lang-button.is-active {
+.control-button.is-active {
   background: var(--surface-hover);
   color: var(--text);
 }
@@ -176,16 +207,17 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 9px;
   outline: none;
-  background: #101014;
+  background: var(--surface-input);
   color: var(--text);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 12px;
   line-height: 1.6;
-  transition: border-color 150ms ease;
+  transition: border-color 150ms ease, background 160ms ease, color 160ms ease;
 }
 
 textarea::placeholder {
-  color: #66666f;
+  color: var(--muted);
+  opacity: 0.7;
 }
 
 textarea:focus {
@@ -221,7 +253,7 @@ textarea:focus {
   min-height: 40px;
   padding: 0 15px;
   background: var(--accent);
-  color: #1a080e;
+  color: var(--accent-text);
 }
 
 .primary-button:hover {
@@ -232,14 +264,13 @@ textarea:focus {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--border);
-  background: #18181d;
+  background: var(--surface-hover);
   color: var(--text);
   font-size: 12px;
 }
 
 .secondary-button:hover:not(:disabled) {
   border-color: var(--border-strong);
-  background: var(--surface-hover);
 }
 
 .primary-button:disabled,
@@ -323,7 +354,7 @@ textarea:focus {
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: #111115;
+  background: var(--surface-input);
 }
 
 .link-row.is-downloaded {
@@ -367,7 +398,7 @@ textarea:focus {
   padding: 0 10px;
   border: 1px solid rgba(255, 79, 139, 0.28);
   background: var(--accent-soft);
-  color: #ff8eb5;
+  color: var(--accent);
   font-size: 11px;
 }
 
@@ -383,7 +414,7 @@ textarea:focus {
   overflow: hidden;
   height: 3px;
   border-radius: 999px;
-  background: #242429;
+  background: var(--border);
 }
 
 .progress-bar {
@@ -421,18 +452,21 @@ textarea:focus {
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 620px) {
   .header {
-    align-items: flex-start;
     flex-direction: column;
-    gap: 14px;
   }
 
-  .language-switcher {
+  .header-controls {
     width: 100%;
+    justify-content: flex-start;
   }
 
-  .lang-button {
+  .segmented-control {
+    flex: 1;
+  }
+
+  .control-button {
     flex: 1;
   }
 
