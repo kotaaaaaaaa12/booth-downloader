@@ -47,18 +47,17 @@ const translations = {
 
 const languageStorageKey = "booth-downloader-language";
 const themeStorageKey = "booth-downloader-theme";
+const darkModeMedia = window.matchMedia("(prefers-color-scheme: dark)");
 
 let links = [];
 let downloadedIndexes = new Set();
 let batchRunning = false;
 
-let selectedLanguage = localStorage.getItem(languageStorageKey) || "auto";
+let selectedLanguage = readSetting(languageStorageKey, "auto");
 let activeLanguage = resolveLanguage(selectedLanguage);
 
-let selectedTheme = localStorage.getItem(themeStorageKey) || "auto";
+let selectedTheme = readSetting(themeStorageKey, "auto");
 let activeTheme = resolveTheme(selectedTheme);
-
-const darkModeMedia = window.matchMedia("(prefers-color-scheme: dark)");
 
 const elements = {
   htmlInput: document.getElementById("htmlInput"),
@@ -74,6 +73,22 @@ const elements = {
   progressText: document.getElementById("progressText"),
   progressPercent: document.getElementById("progressPercent")
 };
+
+function readSetting(key, fallback) {
+  try {
+    return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeSetting(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The setting still applies for the current page even if storage is unavailable.
+  }
+}
 
 function resolveLanguage(value) {
   if (value === "ja" || value === "en") {
@@ -134,7 +149,7 @@ function setLanguage(language) {
   }
 
   selectedLanguage = language;
-  localStorage.setItem(languageStorageKey, selectedLanguage);
+  writeSetting(languageStorageKey, selectedLanguage);
   applyLanguage();
 }
 
@@ -154,7 +169,7 @@ function applyTheme() {
 
 function setTheme(theme) {
   selectedTheme = theme;
-  localStorage.setItem(themeStorageKey, theme);
+  writeSetting(themeStorageKey, theme);
   applyTheme();
 }
 
@@ -352,11 +367,17 @@ document.querySelectorAll(".theme-button").forEach((button) => {
   button.addEventListener("click", () => setTheme(button.dataset.themeValue));
 });
 
-darkModeMedia.addEventListener("change", () => {
+function handleSystemThemeChange() {
   if (selectedTheme === "auto") {
     applyTheme();
   }
-});
+}
+
+if (typeof darkModeMedia.addEventListener === "function") {
+  darkModeMedia.addEventListener("change", handleSystemThemeChange);
+} else if (typeof darkModeMedia.addListener === "function") {
+  darkModeMedia.addListener(handleSystemThemeChange);
+}
 
 elements.extractButton.addEventListener("click", extractLinks);
 elements.downloadAllButton.addEventListener("click", downloadAll);
