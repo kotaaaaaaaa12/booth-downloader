@@ -102,20 +102,25 @@ function translate(key, replacements = {}) {
 }
 
 function applyLanguage() {
-  activeLanguage = resolveLanguage(selectedLanguage);
+  activeLanguage = selectedLanguage === "auto"
+    ? resolveLanguage("auto")
+    : selectedLanguage;
+
   document.documentElement.lang = activeLanguage;
   document.title = translate("pageTitle");
 
   document.querySelectorAll("[data-i18n]").forEach((element) => {
-    element.textContent = translate(element.dataset.i18n);
+    const key = element.getAttribute("data-i18n");
+    element.textContent = translate(key);
   });
 
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
-    element.placeholder = translate(element.dataset.i18nPlaceholder);
+    const key = element.getAttribute("data-i18n-placeholder");
+    element.setAttribute("placeholder", translate(key));
   });
 
   document.querySelectorAll(".lang-button").forEach((button) => {
-    const isActive = button.dataset.lang === selectedLanguage;
+    const isActive = button.getAttribute("data-lang") === selectedLanguage;
     button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
   });
@@ -124,8 +129,12 @@ function applyLanguage() {
 }
 
 function setLanguage(language) {
+  if (!["auto", "en", "ja"].includes(language)) {
+    return;
+  }
+
   selectedLanguage = language;
-  localStorage.setItem(languageStorageKey, language);
+  localStorage.setItem(languageStorageKey, selectedLanguage);
   applyLanguage();
 }
 
@@ -334,7 +343,9 @@ function clearStatus() {
 }
 
 document.querySelectorAll(".lang-button").forEach((button) => {
-  button.addEventListener("click", () => setLanguage(button.dataset.lang));
+  button.addEventListener("click", () => {
+    setLanguage(button.getAttribute("data-lang"));
+  });
 });
 
 document.querySelectorAll(".theme-button").forEach((button) => {
